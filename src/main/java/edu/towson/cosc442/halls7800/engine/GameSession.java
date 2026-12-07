@@ -53,7 +53,7 @@ import java.util.TreeMap;
  * <p>The session has no dependency on any user-interface library. Everything it does is driven
  * by {@link #submit(Command)}, so the same seed and commands reproduce a run.
  */
-public class GameSession {
+public final class GameSession {
 
     private final long seed;
     private final FloorSource floorSource;

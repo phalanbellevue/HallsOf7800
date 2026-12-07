@@ -52,7 +52,7 @@ import javafx.scene.text.FontWeight;
  * at the bottom. All game logic lives in {@link GameSession}; this class only draws it and
  * forwards key presses as commands.
  */
-public class GameView extends BorderPane implements Screen {
+public final class GameView extends BorderPane implements Screen {
 
     /** Receives the player's requests to leave the game screen. */
     public interface Listener {
