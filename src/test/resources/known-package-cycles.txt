@@ -1,0 +1,43 @@
+# package cycles that already existed in the inherited code (issue #15).
+# PackageCycleTest fails if a new cycle appears, or if one listed here is gone (then delete its line).
+combat -> effect -> entity -> combat
+combat -> effect -> entity -> item -> combat
+combat -> effect -> entity -> progression -> engine -> combat
+combat -> effect -> entity -> progression -> engine -> item -> combat
+combat -> effect -> entity -> progression -> item -> combat
+combat -> effect -> entity -> progression -> quest -> engine -> combat
+combat -> effect -> entity -> progression -> quest -> engine -> item -> combat
+combat -> engine -> combat
+combat -> engine -> effect -> entity -> combat
+combat -> engine -> effect -> entity -> item -> combat
+combat -> engine -> effect -> entity -> progression -> item -> combat
+combat -> engine -> entity -> combat
+combat -> engine -> entity -> item -> combat
+combat -> engine -> entity -> progression -> item -> combat
+combat -> engine -> item -> combat
+combat -> engine -> progression -> entity -> combat
+combat -> engine -> progression -> entity -> item -> combat
+combat -> engine -> progression -> item -> combat
+combat -> engine -> progression -> quest -> effect -> entity -> combat
+combat -> engine -> progression -> quest -> effect -> entity -> item -> combat
+combat -> engine -> quest -> effect -> entity -> combat
+combat -> engine -> quest -> effect -> entity -> item -> combat
+combat -> engine -> quest -> effect -> entity -> progression -> item -> combat
+combat -> entity -> combat
+combat -> entity -> item -> combat
+combat -> entity -> progression -> engine -> combat
+combat -> entity -> progression -> engine -> item -> combat
+combat -> entity -> progression -> item -> combat
+combat -> entity -> progression -> quest -> engine -> combat
+combat -> entity -> progression -> quest -> engine -> item -> combat
+effect -> entity -> effect
+effect -> entity -> progression -> engine -> effect
+effect -> entity -> progression -> engine -> quest -> effect
+effect -> entity -> progression -> quest -> effect
+effect -> entity -> progression -> quest -> engine -> effect
+engine -> entity -> progression -> engine
+engine -> entity -> progression -> quest -> engine
+engine -> progression -> engine
+engine -> progression -> quest -> engine
+engine -> quest -> engine
+entity -> progression -> entity

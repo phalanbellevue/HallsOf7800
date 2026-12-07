@@ -28,8 +28,8 @@ a time and stay inside its scope.
    Any change to commands, `GameSession.submit`, recording or `CommandCodec` must keep old run
    records replaying the same, unless the Issue says otherwise. Add a replay test.
 5. **Layering:** packages other than `ui` and `app` must not use JavaFX. `ArchitectureTest` and
-   `PackageCycleTest` (ArchUnit) enforce this and the randomness rules. Don't edit
-   `src/test/resources/archunit_store` by hand to make them pass.
+   `PackageCycleTest` (ArchUnit) enforce this and the randomness rules. Don't add lines to
+   `src/test/resources/known-package-cycles.txt` to make them pass. Only remove fixed cycles.
 6. **Tests:** use `FixedFloorSource` for small hand-drawn floors and `ScriptedRng` to control
    random results. Assert on outcomes (HP, position, inventory, messages), not just that code ran.
 7. Keep changes small. Don't reformat unrelated code. Don't add dependencies without asking.
