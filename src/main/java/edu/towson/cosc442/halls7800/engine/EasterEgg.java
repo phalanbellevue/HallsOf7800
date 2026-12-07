@@ -3,8 +3,8 @@ package edu.towson.cosc442.halls7800.engine;
 import edu.towson.cosc442.halls7800.world.Terrain;
 
 /**
- * A small hidden surprise (issue #17). Searching seven times in a row (one for each "7" in 7800...
- * roughly) while standing on the Atrium's up staircase turns up a note left by the testers.
+ * A small hidden surprise (issue #17). Searching seven times in a row (7 for YR 7800) while
+ * standing on the Atrium's up staircase turns up a note left by the testers.
  *
  * <p>It only adds a message, once per run, and draws no random numbers, so it can't change how a
  * run plays out or how a save replays.
