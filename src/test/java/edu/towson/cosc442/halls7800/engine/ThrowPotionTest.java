@@ -47,9 +47,16 @@ class ThrowPotionTest {
         return m;
     }
 
+    /** adds an item and returns its slot, even if it merged into a stack from the starting kit. */
     private static int give(GameSession game, Item item) {
         game.player().inventory().add(item);
-        return game.player().inventory().indexOf(item);
+        List<Item> items = game.player().inventory().items();
+        for (int i = 0; i < items.size(); i++) {
+            if (items.get(i) == item || items.get(i).canStackWith(item)) {
+                return i;
+            }
+        }
+        throw new AssertionError("item not in pack");
     }
 
     private static CommandResult throwPotion(GameSession game, Potion.Kind kind) {
