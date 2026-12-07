@@ -28,26 +28,24 @@ public final class CommandCodec {
      * @throws IllegalArgumentException if the token is malformed
      */
     public static Command decode(String token) {
-        String[] parts = token.trim().split(":", 2);
-        String code = parts[0];
-        String arg = parts.length > 1 ? parts[1] : null;
-        try {
-            return switch (code) {
-                case "M" -> new MoveCommand(Direction.valueOf(arg));
-                case "W" -> new WaitCommand();
-                case "F" -> new SearchCommand();
-                case "G" -> new PickUpCommand();
-                case "S" -> "D".equals(arg) ? StairsCommand.descend() : StairsCommand.ascend();
-                case "X" -> new CloseDoorCommand("*".equals(arg) ? null : Direction.valueOf(arg));
-                case "R" -> new DropCommand(Integer.parseInt(arg));
-                case "U" -> new UseItemCommand(Integer.parseInt(arg));
-                case "T" -> new ThrowCommand(Integer.parseInt(arg));
-                case "BUY", "SELL", "PERK", "SHOP" -> null;
-                default -> throw new IllegalArgumentException("Unknown token '" + token + "'");
-            };
-        } catch (NullPointerException | IllegalArgumentException e) {
-            throw new IllegalArgumentException("Malformed token '" + token + "'", e);
+        if (token == null) {
+            throw new IllegalArgumentException("Malformed token 'null'");
         }
+        String[] parts = token.trim().split(":", 2);
+        String arg = parts.length > 1 ? parts[1] : null;
+        return switch (parts[0]) {
+            case "M" -> new MoveCommand(direction(token, arg));
+            case "W" -> new WaitCommand();
+            case "F" -> new SearchCommand();
+            case "G" -> new PickUpCommand();
+            case "S" -> stairs(token, arg);
+            case "X" -> new CloseDoorCommand("*".equals(arg) ? null : direction(token, arg));
+            case "R" -> new DropCommand(number(token, arg));
+            case "U" -> new UseItemCommand(number(token, arg));
+            case "T" -> new ThrowCommand(number(token, arg));
+            case "BUY", "SELL", "PERK", "SHOP" -> null;
+            default -> throw new IllegalArgumentException("Unknown token '" + token + "'");
+        };
     }
 
     /**
@@ -56,6 +54,7 @@ public final class CommandCodec {
      *
      * @param session the game
      * @param token the recorded token
+     * @throws IllegalArgumentException if the token is malformed
      */
     public static void apply(GameSession session, String token) {
         Command command = decode(token);
@@ -64,12 +63,65 @@ public final class CommandCodec {
             return;
         }
         String[] parts = token.trim().split(":", 2);
+        String arg = parts.length > 1 ? parts[1] : null;
         switch (parts[0]) {
-            case "BUY" -> session.buy(Integer.parseInt(parts[1]));
-            case "SELL" -> session.sell(Integer.parseInt(parts[1]));
-            case "PERK" -> session.choosePerk(Perk.valueOf(parts[1]));
-            case "SHOP" -> session.closeShop();
+            case "BUY" -> session.buy(number(token, arg));
+            case "SELL" -> session.sell(number(token, arg));
+            case "PERK" -> session.choosePerk(perk(token, arg));
+            case "SHOP" -> {
+                if (!"CLOSE".equals(arg)) {
+                    throw malformed(token, null);
+                }
+                session.closeShop();
+            }
             default -> throw new IllegalArgumentException("Unknown token '" + token + "'");
         }
+    }
+
+    private static Command stairs(String token, String arg) {
+        if ("D".equals(arg)) {
+            return StairsCommand.descend();
+        }
+        if ("U".equals(arg)) {
+            return StairsCommand.ascend();
+        }
+        throw malformed(token, null);
+    }
+
+    private static Direction direction(String token, String arg) {
+        if (arg == null) {
+            throw malformed(token, null);
+        }
+        try {
+            return Direction.valueOf(arg);
+        } catch (IllegalArgumentException e) {
+            throw malformed(token, e);
+        }
+    }
+
+    private static int number(String token, String arg) {
+        if (arg == null) {
+            throw malformed(token, null);
+        }
+        try {
+            return Integer.parseInt(arg);
+        } catch (NumberFormatException e) {
+            throw malformed(token, e);
+        }
+    }
+
+    private static Perk perk(String token, String arg) {
+        if (arg == null) {
+            throw malformed(token, null);
+        }
+        try {
+            return Perk.valueOf(arg);
+        } catch (IllegalArgumentException e) {
+            throw malformed(token, e);
+        }
+    }
+
+    private static IllegalArgumentException malformed(String token, Exception cause) {
+        return new IllegalArgumentException("Malformed token '" + token + "'", cause);
     }
 }
