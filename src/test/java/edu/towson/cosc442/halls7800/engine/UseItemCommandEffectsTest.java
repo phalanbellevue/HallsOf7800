@@ -20,6 +20,7 @@ import edu.towson.cosc442.halls7800.item.QuestItem;
 import edu.towson.cosc442.halls7800.item.Scroll;
 import edu.towson.cosc442.halls7800.item.Weapon;
 import edu.towson.cosc442.halls7800.world.Position;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -47,6 +48,22 @@ class UseItemCommandEffectsTest {
                 .add("Below", "#####", "#<..#", "#####");
         game = new GameSession(11L, source, "Tester");
         player = game.player();
+        // start from an empty pack so test items don't merge into the starting kit
+        player.setWeapon(null);
+        player.setWornArmor(null);
+        for (Item item : List.copyOf(player.inventory().items())) {
+            player.inventory().remove(item, item.quantity());
+        }
+    }
+
+    private <T extends Item> T equipped(T item) {
+        give(item);
+        if (item instanceof Weapon weapon) {
+            player.setWeapon(weapon);
+        } else if (item instanceof Armor armor) {
+            player.setWornArmor(armor);
+        }
+        return item;
     }
 
     private int give(Item item) {
@@ -182,8 +199,7 @@ class UseItemCommandEffectsTest {
 
         @Test
         void refactoringUpgradesTheWieldedWeapon() {
-            Weapon sword = new Weapon(Weapon.Kind.SHORT_SWORD, 0, false);
-            player.setWeapon(sword);
+            Weapon sword = equipped(new Weapon(Weapon.Kind.SHORT_SWORD, 0, false));
 
             use(new Scroll(Scroll.Kind.REFACTORING, 1));
 
@@ -193,8 +209,7 @@ class UseItemCommandEffectsTest {
 
         @Test
         void refactoringLiftsACurse() {
-            Weapon cursed = new Weapon(Weapon.Kind.SHORT_SWORD, -3, false);
-            player.setWeapon(cursed);
+            Weapon cursed = equipped(new Weapon(Weapon.Kind.SHORT_SWORD, -3, false));
 
             CommandResult result = use(new Scroll(Scroll.Kind.REFACTORING, 1));
 
@@ -205,9 +220,7 @@ class UseItemCommandEffectsTest {
 
         @Test
         void refactoringUsesArmorWhenNoWeapon() {
-            player.setWeapon(null);
-            Armor armor = new Armor(Armor.Kind.values()[0], 0, true);
-            player.setWornArmor(armor);
+            Armor armor = equipped(new Armor(Armor.Kind.values()[0], 0, true));
 
             use(new Scroll(Scroll.Kind.REFACTORING, 1));
 
@@ -291,8 +304,7 @@ class UseItemCommandEffectsTest {
 
         @Test
         void cursedWeaponCannotBeSwapped() {
-            Weapon cursed = new Weapon(Weapon.Kind.MACE, -1, false);
-            player.setWeapon(cursed);
+            Weapon cursed = equipped(new Weapon(Weapon.Kind.MACE, -1, false));
 
             CommandResult result = use(new Weapon(Weapon.Kind.DAGGER, 0, true));
 
@@ -324,10 +336,9 @@ class UseItemCommandEffectsTest {
 
         @Test
         void cursedArmorCannotBeRemoved() {
-            Armor cursed = new Armor(Armor.Kind.values()[0], -1, true);
-            player.setWornArmor(cursed);
+            Armor cursed = equipped(new Armor(Armor.Kind.values()[0], -1, true));
 
-            CommandResult result = game.submit(new UseItemCommand(give(cursed)));
+            CommandResult result = game.submit(new UseItemCommand(player.inventory().indexOf(cursed)));
 
             assertFalse(result.performed());
             assertSame(cursed, player.wornArmor());
