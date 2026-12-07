@@ -25,7 +25,7 @@ code and runs as normal JUnit tests, so it fits into `mvn verify` and CI with no
 
 - All 8 rules in `ArchitectureTest` pass on the inherited code. The README's claims are true, and
   now they're enforced.
-- The code has 41 package cycles: `engine` depends on `combat`, `entity` and `quest`, and each of
+- The code has 73 package cycles: `engine` depends on `combat`, `entity` and `quest`, and each of
   those depends back on `engine` (also `entity <-> combat`, `quest <-> progression`). Cycles make
   classes hard to test alone. That's part of why `GameSession` is hard to unit test.
 - Fixing all cycles is a big refactor, so the known cycles are listed in
@@ -36,9 +36,8 @@ code and runs as normal JUnit tests, so it fits into `mvn verify` and CI with no
 
 The first version used ArchUnit's `FreezingArchRule`, which stores the full violation text. It
 failed as soon as the code was compiled by VS Code instead of Maven: the Eclipse compiler names
-generated members differently (`$SWITCH_TABLE$`, `lambda$0`), so the same cycles looked new. The
-store also listed some cycles more than once (73 entries for 41 cycles). The test now compares only
-the slice names of each cycle, which doesn't depend on the compiler.
+generated members differently (`$SWITCH_TABLE$`, `lambda$0`), so the same cycles looked new. The test
+now compares only the slice names of each cycle, which doesn't depend on the compiler.
 
 ## Value
 
