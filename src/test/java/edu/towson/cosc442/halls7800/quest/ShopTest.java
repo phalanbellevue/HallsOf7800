@@ -9,6 +9,7 @@ import edu.towson.cosc442.halls7800.entity.Player;
 import edu.towson.cosc442.halls7800.gen.FixedFloorSource;
 import edu.towson.cosc442.halls7800.item.Armor;
 import edu.towson.cosc442.halls7800.item.Item;
+import edu.towson.cosc442.halls7800.item.QuestItem;
 import edu.towson.cosc442.halls7800.item.Weapon;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -80,5 +81,59 @@ class ShopTest {
 
         assertEquals(0, player.gold());
         assertTrue(shop.stock().contains(armor));
+    }
+
+    @Test
+    void sellingPaysHalfValueAndMovesTheItemToStock() {
+        Weapon dagger = new Weapon(Weapon.Kind.DAGGER, 0, true);
+        player.inventory().add(dagger);
+        int gold = player.gold();
+
+        shop.sell(dagger, player, game.identification());
+
+        assertEquals(gold + Shop.sellPrice(dagger), player.gold());
+        assertFalse(player.inventory().contains(dagger));
+        assertTrue(shop.stock().contains(dagger));
+    }
+
+    @Test
+    void cannotSellEquippedItems() {
+        Weapon dagger = new Weapon(Weapon.Kind.DAGGER, 0, true);
+        player.inventory().add(dagger);
+        player.setWeapon(dagger);
+
+        String message = shop.sell(dagger, player, game.identification());
+
+        assertTrue(message.contains("Take it off"));
+        assertTrue(player.inventory().contains(dagger));
+    }
+
+    @Test
+    void questItemsCannotBeSold() {
+        QuestItem page = new QuestItem(QuestItem.Kind.REQUIREMENTS_PAGE, 1);
+        player.inventory().add(page);
+        int gold = player.gold();
+
+        shop.sell(page, player, game.identification());
+
+        assertEquals(gold, player.gold());
+        assertTrue(player.inventory().contains(page));
+    }
+
+    @Test
+    void buyPriceIsOneAndAHalfTimesValueAndNeverZero() {
+        Weapon dagger = new Weapon(Weapon.Kind.DAGGER, 0, true);
+
+        assertEquals(Math.max(1, dagger.value() * Shop.BUY_PERCENT / 100), Shop.buyPrice(dagger));
+        assertTrue(Shop.buyPrice(new QuestItem(QuestItem.Kind.REQUIREMENTS_PAGE, 1)) >= 1);
+    }
+
+    @Test
+    void buyingAnInvalidIndexDoesNothing() {
+        int gold = player.gold();
+
+        assertTrue(shop.buy(99, player, game.identification()).contains("Don't have one"));
+        assertTrue(shop.buy(-1, player, game.identification()).contains("Don't have one"));
+        assertEquals(gold, player.gold());
     }
 }
