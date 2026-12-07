@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- spotbugs findings reviewed and accepted (issue #13). every other finding fails the build. -->
+<FindBugsFilter>
+    <!-- the game model is a graph of mutable objects (session, player, floor, inventory) that are
+         shared on purpose: commands and the ui read and change them through these getters.
+         copying them would break the design and gain nothing in a single-player desktop game. -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- abstract base classes can't be final. their constructors only reject bad arguments, and
+         there is no finalizer or security boundary in this game. -->
+    <Match>
+        <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+        <Or>
+            <Class name="edu.towson.cosc442.halls7800.item.Item"/>
+            <Class name="edu.towson.cosc442.halls7800.entity.Creature"/>
+        </Or>
+    </Match>
+</FindBugsFilter>
