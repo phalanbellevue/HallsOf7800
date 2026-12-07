@@ -242,7 +242,7 @@ class ConversationsTest {
 
     @Test
     void wardenUpgradesTheWieldedWeapon() {
-        Weapon sword = new Weapon(Weapon.Kind.SHORT_SWORD, -1, false);
+        Weapon sword = new Weapon(Weapon.Kind.SHORT_SWORD, 0, false);
         player.inventory().add(sword);
         player.setWeapon(sword);
         makeReady(Quest.Id.MUTATION_TRIAL);
@@ -250,8 +250,20 @@ class ConversationsTest {
         talk(Npc.Role.WARDEN);
 
         assertEquals(1, sword.upgrade());
-        assertFalse(sword.isCursed());
         assertTrue(sword.isKnown());
+    }
+
+    @Test
+    void wardenLiftsACurseOnTheWieldedWeapon() {
+        Weapon cursed = new Weapon(Weapon.Kind.SHORT_SWORD, -3, false);
+        player.inventory().add(cursed);
+        player.setWeapon(cursed);
+        makeReady(Quest.Id.MUTATION_TRIAL);
+
+        talk(Npc.Role.WARDEN);
+
+        assertFalse(cursed.isCursed());
+        assertEquals(0, cursed.upgrade());
     }
 
     @Test
