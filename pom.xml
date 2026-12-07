@@ -101,12 +101,12 @@
                                         <limit>
                                             <counter>LINE</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.66</minimum>
+                                            <minimum>0.68</minimum>
                                         </limit>
                                         <limit>
                                             <counter>BRANCH</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.52</minimum>
+                                            <minimum>0.54</minimum>
                                         </limit>
                                     </limits>
                                 </rule>
@@ -127,7 +127,7 @@
                     </outputFormats>
                     <timestampedReports>false</timestampedReports>
                     <!-- fails the CI mutation job if the score drops below the current level -->
-                    <mutationThreshold>22</mutationThreshold>
+                    <mutationThreshold>24</mutationThreshold>
                 </configuration>
                 <dependencies>
                     <dependency>

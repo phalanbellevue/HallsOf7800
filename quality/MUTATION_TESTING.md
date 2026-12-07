@@ -51,4 +51,6 @@ code that tests ran but didn't check. The biggest findings:
 - `progression` (achievements, scoring) is almost untested.
 - `ui` and `app` are not unit tested.
 
-CI now fails if the whole-project score drops below 22% (`mutationThreshold` in `pom.xml`).
+After the feature and remaining fixes, the final run was 1269 / 5253 (24.2%), game rules 38.7%,
+test strength 59%. CI fails if the whole-project score drops below 24% (`mutationThreshold` in
+`pom.xml`).
