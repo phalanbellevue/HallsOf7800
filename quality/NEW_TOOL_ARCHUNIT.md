@@ -25,7 +25,7 @@ code and runs as normal JUnit tests, so it fits into `mvn verify` and CI with no
 
 - All 8 rules in `ArchitectureTest` pass on the inherited code. The README's claims are true, and
   now they're enforced.
-- The code has package cycles: `engine` depends on `combat`, `entity` and `quest`, and each of
+- The code has 73 package cycles (recorded by the frozen rule): `engine` depends on `combat`, `entity` and `quest`, and each of
   those depends back on `engine` (also `entity <-> combat`, `quest <-> progression`). Cycles make
   classes hard to test alone. That's part of why `GameSession` is hard to unit test.
 - Fixing all cycles is a big refactor, so the rule is frozen: current cycles are stored in
