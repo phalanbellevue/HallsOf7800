@@ -70,6 +70,7 @@ public final class GameSession {
     private final Difficulty difficulty;
     private final RunStats stats = new RunStats();
     private final List<String> recording = new ArrayList<>();
+    private final EasterEgg easterEgg = new EasterEgg();
     private final AchievementTracker achievements = new AchievementTracker();
     private Shop shop;
     private boolean shopOpen;
@@ -145,6 +146,7 @@ public final class GameSession {
         if (result.message() != null) {
             message(result.message());
         }
+        easterEgg.afterCommand(this, command, result);
         if (result.performed() && phase == GamePhase.PLAYING) {
             endPlayerTurn(result.timeCost());
         }
@@ -505,6 +507,11 @@ public final class GameSession {
             }
         }
         return null;
+    }
+
+    /** @return the hidden staircase note (issue #17) */
+    public EasterEgg easterEgg() {
+        return easterEgg;
     }
 
     /** @return the Atrium shop, stocked on first use */
